@@ -1,20 +1,13 @@
 import type { PrismaClient } from '@prisma/client';
 
 export const rootQueryResolvers = {
-  memberTypes: (_parent: unknown, _args: unknown, { prisma }: { prisma: PrismaClient }) =>
+  memberTypes: (_p: unknown, _a: unknown, { prisma }: { prisma: PrismaClient }) =>
     prisma.memberType.findMany(),
 
-  memberType: (
-    _parent: unknown,
-    args: { id: string },
-    { prisma }: { prisma: PrismaClient },
-  ) => prisma.memberType.findUnique({ where: { id: args.id } }),
+  memberType: (_p: unknown, args: { id: string }, { prisma }: { prisma: PrismaClient }) =>
+    prisma.memberType.findUnique({ where: { id: args.id } }) ?? null,
 
-  users: async (
-    _parent: unknown,
-    _args: unknown,
-    { prisma }: { prisma: PrismaClient },
-  ) => {
+  users: async (_p: unknown, _a: unknown, { prisma }: { prisma: PrismaClient }) => {
     const allUsers = await prisma.user.findMany({
       include: {
         profile: true,
@@ -23,15 +16,21 @@ export const rootQueryResolvers = {
         subscribedToUser: true,
       },
     });
-    return allUsers.map((u) => ({ ...u, profile: u.profile || null }));
+    return allUsers.map((u) => ({
+      ...u,
+      profile: u.profile ?? null,
+      posts: u.posts ?? [],
+      userSubscribedTo: u.userSubscribedTo ?? [],
+      subscribedToUser: u.subscribedToUser ?? [],
+    }));
   },
 
   user: async (
-    _parent: unknown,
+    _p: unknown,
     args: { id: string },
     { prisma }: { prisma: PrismaClient },
   ) => {
-    const user = await prisma.user.findUnique({
+    const u = await prisma.user.findUnique({
       where: { id: args.id },
       include: {
         profile: true,
@@ -40,22 +39,25 @@ export const rootQueryResolvers = {
         subscribedToUser: true,
       },
     });
-    if (!user) return null;
-    return { ...user, profile: user.profile || null };
+    if (!u) return null;
+    return {
+      ...u,
+      profile: u.profile ?? null,
+      posts: u.posts ?? [],
+      userSubscribedTo: u.userSubscribedTo ?? [],
+      subscribedToUser: u.subscribedToUser ?? [],
+    };
   },
 
-  posts: (_parent: unknown, _args: unknown, { prisma }: { prisma: PrismaClient }) =>
+  posts: (_p: unknown, _a: unknown, { prisma }: { prisma: PrismaClient }) =>
     prisma.post.findMany(),
 
-  post: (_parent: unknown, args: { id: string }, { prisma }: { prisma: PrismaClient }) =>
-    prisma.post.findUnique({ where: { id: args.id } }),
+  post: (_p: unknown, args: { id: string }, { prisma }: { prisma: PrismaClient }) =>
+    prisma.post.findUnique({ where: { id: args.id } }) ?? null,
 
-  profiles: (_parent: unknown, _args: unknown, { prisma }: { prisma: PrismaClient }) =>
+  profiles: (_p: unknown, _a: unknown, { prisma }: { prisma: PrismaClient }) =>
     prisma.profile.findMany(),
 
-  profile: (
-    _parent: unknown,
-    args: { id: string },
-    { prisma }: { prisma: PrismaClient },
-  ) => prisma.profile.findUnique({ where: { id: args.id } }),
+  profile: (_p: unknown, args: { id: string }, { prisma }: { prisma: PrismaClient }) =>
+    prisma.profile.findUnique({ where: { id: args.id } }) ?? null,
 };

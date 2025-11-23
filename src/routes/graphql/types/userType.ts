@@ -15,7 +15,7 @@ export const UserType: GraphQLObjectType = new GraphQLObjectType({
     id: { type: new GraphQLNonNull(UUIDType) },
     name: { type: new GraphQLNonNull(GraphQLString) },
     balance: { type: new GraphQLNonNull(GraphQLFloat) },
-    profile: { type: new GraphQLNonNull(ProfileType) },
+    profile: { type: ProfileType },
     posts: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(PostType))) },
     userSubscribedTo: {
       type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(UserType))),

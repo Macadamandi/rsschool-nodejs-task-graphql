@@ -12,7 +12,7 @@ export function createLoaders(prisma: PrismaClient) {
   const usersById = new DataLoader<string, User | null>(async (ids) => {
     const rows = await prisma.user.findMany({ where: { id: { in: ids as string[] } } });
     const map = new Map(rows.map((r) => [r.id, r]));
-    return (ids as string[]).map((id) => map.get(id) ?? null);
+    return ids.map((id) => map.get(id) ?? null);
   });
 
   const postsByAuthor = new DataLoader<string, Post[]>(async (authorIds) => {
@@ -20,13 +20,13 @@ export function createLoaders(prisma: PrismaClient) {
       where: { authorId: { in: authorIds as string[] } },
     });
     const map = new Map<string, Post[]>();
-    (authorIds as string[]).forEach((id) => map.set(id, []));
+    authorIds.forEach((id) => map.set(id, []));
     rows.forEach((r) => {
-      const arr = map.get(r.authorId) || [];
+      const arr = map.get(r.authorId) ?? [];
       arr.push(r);
       map.set(r.authorId, arr);
     });
-    return (authorIds as string[]).map((id) => map.get(id) || []);
+    return authorIds.map((id) => map.get(id) ?? []);
   });
 
   const profilesByUser = new DataLoader<string, ProfileWithMember | null>(
@@ -35,7 +35,7 @@ export function createLoaders(prisma: PrismaClient) {
         where: { userId: { in: userIds as string[] } },
       });
       const map = new Map(rows.map((r) => [r.userId, r as ProfileWithMember]));
-      return (userIds as string[]).map((id) => map.get(id) ?? null);
+      return userIds.map((id) => map.get(id) ?? null);
     },
   );
 
@@ -44,7 +44,7 @@ export function createLoaders(prisma: PrismaClient) {
       where: { id: { in: ids as string[] } },
     });
     const map = new Map(rows.map((r) => [r.id, r]));
-    return (ids as string[]).map((id) => map.get(id) ?? null);
+    return ids.map((id) => map.get(id) ?? null);
   });
 
   const subscriptionsBySubscriber = new DataLoader<string, SubscribersOnAuthors[]>(
@@ -53,13 +53,13 @@ export function createLoaders(prisma: PrismaClient) {
         where: { subscriberId: { in: subscriberIds as string[] } },
       });
       const map = new Map<string, SubscribersOnAuthors[]>();
-      (subscriberIds as string[]).forEach((id) => map.set(id, []));
+      subscriberIds.forEach((id) => map.set(id, []));
       rows.forEach((r) => {
-        const arr = map.get(r.subscriberId) || [];
+        const arr = map.get(r.subscriberId) ?? [];
         arr.push(r);
         map.set(r.subscriberId, arr);
       });
-      return (subscriberIds as string[]).map((id) => map.get(id) || []);
+      return subscriberIds.map((id) => map.get(id) ?? []);
     },
   );
 
@@ -69,13 +69,13 @@ export function createLoaders(prisma: PrismaClient) {
         where: { authorId: { in: authorIds as string[] } },
       });
       const map = new Map<string, SubscribersOnAuthors[]>();
-      (authorIds as string[]).forEach((id) => map.set(id, []));
+      authorIds.forEach((id) => map.set(id, []));
       rows.forEach((r) => {
-        const arr = map.get(r.authorId) || [];
+        const arr = map.get(r.authorId) ?? [];
         arr.push(r);
         map.set(r.authorId, arr);
       });
-      return (authorIds as string[]).map((id) => map.get(id) || []);
+      return authorIds.map((id) => map.get(id) ?? []);
     },
   );
 

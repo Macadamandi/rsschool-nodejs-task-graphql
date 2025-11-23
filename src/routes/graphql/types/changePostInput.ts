@@ -1,4 +1,5 @@
 import { GraphQLInputObjectType, GraphQLNonNull, GraphQLString } from 'graphql';
+import { UUIDType } from './uuid.js';
 
 export const ChangePostInput = new GraphQLInputObjectType({
   name: 'ChangePostInput',

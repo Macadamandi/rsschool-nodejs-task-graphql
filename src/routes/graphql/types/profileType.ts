@@ -1,6 +1,6 @@
-import { GraphQLObjectType, GraphQLNonNull, GraphQLBoolean, GraphQLInt } from "graphql";
-import { UUIDType } from "./uuid.js";
-import { MemberType } from "./memberType.js";
+import { GraphQLObjectType, GraphQLNonNull, GraphQLBoolean, GraphQLInt } from 'graphql';
+import { UUIDType } from './uuid.js';
+import { MemberType } from './memberType.js';
 
 export const ProfileType = new GraphQLObjectType({
   name: 'Profile',
