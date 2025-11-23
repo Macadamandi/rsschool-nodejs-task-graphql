@@ -7,7 +7,7 @@ import {
 } from 'graphql';
 import { UUIDType } from './uuid.js';
 import { PostType } from './postType.js';
-import { ProfileType } from './ProfileType.js';
+import { ProfileType } from './profileType.js';
 
 export const UserType: GraphQLObjectType = new GraphQLObjectType({
   name: 'User',

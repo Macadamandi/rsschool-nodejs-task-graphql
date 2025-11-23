@@ -1,13 +1,28 @@
 import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
-import { GraphQLSchema } from 'graphql';
+import {
+  GraphQLSchema,
+  ExecutionResult,
+  DocumentNode,
+  type GraphQLError,
+  parse,
+  validate,
+  execute,
+} from 'graphql';
 
-import { ProfileType } from './types/ProfileType.js';
+import depthLimit from 'graphql-depth-limit';
+
+import { createLoaders } from './loaders/createLoaders.js';
+import { Context } from './types/contextType.js';
+
+import { ProfileType } from './types/profileType.js';
 import { UserType } from './types/userType.js';
 import { RootQueryType } from './types/rootQueryType.js';
 import { MutationsType } from './types/mutationsType.js';
 
-import { userTypeResolvers } from './resolvers/UserResolvers.js';
+import { FastifyReqWithUser } from './types/fastifyReqWithUser.js';
+
+import { userTypeResolvers } from './resolvers/userResolvers.js';
 import { profileTypeResolvers } from './resolvers/profileResolvers.js';
 import { rootQueryResolvers } from './resolvers/queryResolvers.js';
 import { mutationsResolvers } from './resolvers/mutationsResovlers.js';
@@ -57,7 +72,29 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
         200: gqlResponseSchema,
       },
     },
-    async handler(req) {},
+    async handler(req: FastifyReqWithUser) {
+      const { query, variables, operationName } = req.body;
+      const loaders = createLoaders(prisma);
+
+      const currentUser = req.user ?? null;
+      const context: Context = { prisma, loaders, user: currentUser };
+
+      const document: DocumentNode = parse(query);
+      const validationErrors: ReadonlyArray<GraphQLError> = validate(schema, document, [
+        depthLimit(5),
+      ]);
+      if (validationErrors.length > 0) {
+        return { errors: validationErrors } as ExecutionResult;
+      }
+      const result = await execute({
+        schema,
+        document,
+        variableValues: variables,
+        contextValue: context,
+        operationName,
+      });
+      return result;
+    },
   });
 };
 

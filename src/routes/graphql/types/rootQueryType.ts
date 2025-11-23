@@ -1,8 +1,8 @@
-import { GraphQLObjectType, GraphQLNonNull, GraphQLList  } from 'graphql';
+import { GraphQLObjectType, GraphQLNonNull, GraphQLList } from 'graphql';
 import { UserType } from './userType.js';
 import { PostType } from './postType.js';
 import { UUIDType } from './uuid.js';
-import { ProfileType } from './ProfileType.js';
+import { ProfileType } from './profileType.js';
 import { MemberType } from './memberType.js';
 import { MemberTypeIdEnum } from './memberTypeId.js';
 

@@ -10,17 +10,39 @@ export const rootQueryResolvers = {
     { prisma }: { prisma: PrismaClient },
   ) => prisma.memberType.findUnique({ where: { id: args.id } }),
 
-  users: async (_parent: unknown, _args: unknown, { prisma }: { prisma: PrismaClient }) =>
-    prisma.user.findMany({
+  users: async (
+    _parent: unknown,
+    _args: unknown,
+    { prisma }: { prisma: PrismaClient },
+  ) => {
+    const allUsers = await prisma.user.findMany({
       include: {
         profile: true,
+        posts: true,
         userSubscribedTo: true,
         subscribedToUser: true,
       },
-    }),
+    });
+    return allUsers.map((u) => ({ ...u, profile: u.profile || null }));
+  },
 
-  user: (_parent: unknown, args: { id: string }, { prisma }: { prisma: PrismaClient }) =>
-    prisma.user.findUnique({ where: { id: args.id }, include: { profile: true } }),
+  user: async (
+    _parent: unknown,
+    args: { id: string },
+    { prisma }: { prisma: PrismaClient },
+  ) => {
+    const user = await prisma.user.findUnique({
+      where: { id: args.id },
+      include: {
+        profile: true,
+        posts: true,
+        userSubscribedTo: true,
+        subscribedToUser: true,
+      },
+    });
+    if (!user) return null;
+    return { ...user, profile: user.profile || null };
+  },
 
   posts: (_parent: unknown, _args: unknown, { prisma }: { prisma: PrismaClient }) =>
     prisma.post.findMany(),

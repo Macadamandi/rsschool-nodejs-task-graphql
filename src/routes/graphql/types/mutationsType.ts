@@ -5,9 +5,10 @@ import { PostType } from './postType.js';
 import { CreatePostInput } from './createPostInput.js';
 import { UUIDType } from './uuid.js';
 import { ChangePostInput } from './changePostInput.js';
-import { ProfileType } from './ProfileType.js';
+import { ProfileType } from './profileType.js';
 import { ChangeProfileInput } from './changeProfileInput.js';
 import { ChangeUserInput } from './changeUserInput.js';
+import { CreateProfileInput } from './createProfileInput.js';
 
 export const MutationsType = new GraphQLObjectType({
   name: 'Mutations',
@@ -15,6 +16,10 @@ export const MutationsType = new GraphQLObjectType({
     createUser: {
       type: new GraphQLNonNull(UserType),
       args: { dto: { type: new GraphQLNonNull(CreateUserInput) } },
+    },
+    createProfile: {
+      type: new GraphQLNonNull(ProfileType),
+      args: { dto: { type: new GraphQLNonNull(CreateProfileInput) } },
     },
     createPost: {
       type: new GraphQLNonNull(PostType),
